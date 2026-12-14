@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rose68 选色预览</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f4fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .preview-wrap {
+            position: relative;
+            width: 100%;
+            background: #f5f8fc;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .color-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+            font-size: 15px;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .color-select:focus {
+            border-color: #2563eb;
+        }
+
+        .summary-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .btn-outline {
+            border: 2px solid #2563eb;
+            color: #2563eb;
+            background: transparent;
+            border-radius: 12px;
+            padding: 12px 0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            background: #eff6ff;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .part-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2563eb;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 1024px) {
+            .page-container {
+                display: flex;
+                gap: 24px;
+                max-width: 1400px;
+                margin: 0 auto;
+                padding: 24px;
+                min-height: 100vh;
+            }
+
+            .preview-section {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .control-section {
+                width: 420px;
+                flex-shrink: 0;
+            }
+        }
+
+        @media (max-width: 1023px) {
+            .page-container {
+                padding: 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .control-section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- 左侧预览区 -->
+        <div class="preview-section">
+            <div class="card p-6 flex flex-col h-full">
+                <div class="flex justify-between items-center mb-5">
+                    <div>
+                        <div class="text-blue-600 font-bold text-sm tracking-wider">KEYBOARD PREVIEW</div>
+                        <h2 class="text-2xl font-bold text-gray-900 mt-1">键盘全景预览</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">Rose68</span>
+                        <button class="px-4 py-1.5 bg-blue-600 text-white rounded-full text-sm font-medium">固定预览</button>
+                    </div>
+                </div>
+
+                <!-- 单视角预览区域 图层从下到上：底壳→配重→快拆提手→铭牌2→上盖→铭牌1 -->
+                <div class="flex-1 flex flex-col gap-6" id="fullPreview">
+                    <div class="preview-wrap flex-1 min-h-[240px] aspect-[16/9]" id="previewBox">
+                        <img class="layer" id="layer-bottom" src="images/bottom_dusk_gray.png" alt="底壳">
+                        <img class="layer" id="layer-weight" src="images/weight_sakura_pink.png" alt="配重">
+                        <img class="layer" id="layer-handle" src="images/handle_dusk_gray.png" alt="快拆提手">
+                        <img class="layer" id="layer-logo2" src="images/logo2_dusk_gray.png" alt="铭牌2">
+                        <img class="layer" id="layer-top" src="images/top_sakura_pink.png" alt="上盖">
+                        <img class="layer" id="layer-logo1" src="images/logo1_dusk_gray.png" alt="铭牌1">
+                    </div>
+                </div>
+
+                <p class="text-gray-500 text-sm text-center mt-4">
+                    注：本页面仅用于颜色搭配预览，具体颜色以实物和最终打样效果为准。
+                </p>
+            </div>
+        </div>
+
+        <!-- 右侧控制面板 -->
+        <div class="control-section">
+            <div class="card p-6">
+                <div class="mb-6">
+                    <div class="text-blue-600 font-bold text-xs tracking-widest">COLOR STUDIO</div>
+                    <h2 class="text-2xl font-bold text-gray-900 mt-1">Rose68 选色预览</h2>
+                    <div class="text-gray-500 mt-1 text-sm">预览已更新</div>
+                </div>
+
+                <!-- 已选摘要 -->
+                <div class="summary-box mb-6">
+                    <div class="flex justify-between items-start">
+                        <div class="font-bold text-blue-700 mb-2">已选摘要</div>
+                        <button id="clearBtn" class="px-3 py-1 bg-white rounded-lg text-xs text-gray-600 border border-blue-200">清空</button>
+                    </div>
+                    <div id="summaryText" class="text-gray-700 leading-7 text-sm">
+                        上盖：樱花粉 / 底壳：暮云灰 / 配重：樱花粉 / 快拆提手：暮云灰 / 铭牌2：暮云灰 / 铭牌1：暮云灰
+                    </div>
+                </div>
+
+                <!-- 主要部件 -->
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <div>
+                            <span class="font-bold text-gray-900">主要部件</span>
+                            <span class="ml-2 px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs">必选</span>
+                        </div>
+                        <button id="randomBtn" class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">随机搭配</button>
+                    </div>
+                    <p class="text-gray-500 text-xs mb-4">Rose68 外观颜色搭配</p>
+                </div>
+
+                <!-- 部件选色列表 -->
+                <div class="space-y-4 mb-8">
+                    <div class="flex items-center gap-3">
+                        <span class="part-dot"></span>
+                        <span class="w-16 font-medium text-gray-700 text-sm shrink-0">上盖</span>
+                        <select id="sel-top" class="color-select"></select>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="part-dot"></span>
+                        <span class="w-16 font-medium text-gray-700 text-sm shrink-0">底壳</span>
+                        <select id="sel-bottom" class="color-select"></select>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="part-dot"></span>
+                        <span class="w-16 font-medium text-gray-700 text-sm shrink-0">配重</span>
+                        <select id="sel-weight" class="color-select"></select>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="part-dot"></span>
+                        <span class="w-16 font-medium text-gray-700 text-sm shrink-0">快拆提手</span>
+                        <select id="sel-handle" class="color-select"></select>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="part-dot"></span>
+                        <span class="w-16 font-medium text-gray-700 text-sm shrink-0">铭牌2</span>
+                        <select id="sel-logo2" class="color-select"></select>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="part-dot"></span>
+                        <span class="w-16 font-medium text-gray-700 text-sm shrink-0">铭牌1</span>
+                        <select id="sel-logo1" class="color-select"></select>
+                    </div>
+                </div>
+
+                <!-- 底部操作按钮 -->
+                <div class="flex gap-3">
+                    <button id="resetBtn" class="btn-outline flex-1">恢复默认</button>
+                    <button id="saveBtn" class="btn-primary flex-1">保存图片</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 17种颜色 - 英文值 + 中文显示名
+        const colorList = [
+            { value: "mist_blue",       name: "云雾蓝" },
+            { value: "glaze_blue",      name: "琉璃蓝" },
+            { value: "sakura_pink",     name: "樱花粉" },
+            { value: "cream_pink",      name: "奶油粉" },
+            { value: "meadow_green",    name: "青野绿" },
+            { value: "matcha_green",    name: "抹茶绿" },
+            { value: "mint_milk",       name: "薄荷奶绿" },
+            { value: "pale_purple",     name: "超淡紫" },
+            { value: "wisteria_purple", name: "藤萝紫" },
+            { value: "mocha_brown",     name: "摩卡棕" },
+            { value: "chocolate",       name: "巧克力" },
+            { value: "butter_yellow",   name: "奶油黄" },
+            { value: "red_velvet",      name: "红丝绒" },
+            { value: "dusk_gray",       name: "暮云灰" },
+            { value: "cool_white",      name: "冷白" },
+            { value: "milk_white",      name: "奶白" },
+            { value: "ink_black",       name: "墨黑" }
+        ];
+
+        // 部件配置
+        const partsConfig = [
+            { id: "top",    name: "上盖",     layerId: "layer-top",    prefix: "images/top_" },
+            { id: "bottom", name: "底壳",     layerId: "layer-bottom", prefix: "images/bottom_" },
+            { id: "weight", name: "配重",     layerId: "layer-weight", prefix: "images/weight_" },
+            { id: "handle", name: "快拆提手", layerId: "layer-handle", prefix: "images/handle_" },
+            { id: "logo2",  name: "铭牌2",    layerId: "layer-logo2",  prefix: "images/logo2_" },
+            { id: "logo1",  name: "铭牌1",    layerId: "layer-logo1",  prefix: "images/logo1_" }
+        ];
+
+        // 默认配色
+        const defaultConfig = {
+            top:    "sakura_pink",
+            bottom: "dusk_gray",
+            weight: "sakura_pink",
+            handle: "dusk_gray",
+            logo2:  "dusk_gray",
+            logo1:  "dusk_gray"
+        };
+
+        // 生成下拉选项
+        function buildSelectOptions() {
+            partsConfig.forEach(part => {
+                const select = document.getElementById(`sel-${part.id}`);
+                select.innerHTML = "";
+                colorList.forEach(color => {
+                    const option = document.createElement("option");
+                    option.value = color.value;
+                    option.textContent = color.name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // 更新部件图片
+        function updatePart(partId, colorValue) {
+            const part = partsConfig.find(p => p.id === partId);
+            if (!part) return;
+            const img = document.getElementById(part.layerId);
+            if (img) {
+                img.src = `${part.prefix}${colorValue}.png`;
+            }
+        }
+
+        // 更新摘要
+        function updateSummary() {
+            const text = partsConfig.map(part => {
+                const val = document.getElementById(`sel-${part.id}`).value;
+                const colorName = colorList.find(c => c.value === val)?.name || val;
+                return `${part.name}：${colorName}`;
+            }).join(" / ");
+            document.getElementById("summaryText").innerText = text;
+        }
+
+        // 初始化默认值
+        function initDefaultConfig() {
+            Object.keys(defaultConfig).forEach(partId => {
+                const colorValue = defaultConfig[partId];
+                document.getElementById(`sel-${partId}`).value = colorValue;
+                updatePart(partId, colorValue);
+            });
+            updateSummary();
+        }
+
+        // 绑定下拉事件
+        partsConfig.forEach(part => {
+            const select = document.getElementById(`sel-${part.id}`);
+            select.addEventListener("change", () => {
+                updatePart(part.id, select.value);
+                updateSummary();
+            });
+        });
+
+        // 随机搭配
+        document.getElementById("randomBtn").addEventListener("click", () => {
+            partsConfig.forEach(part => {
+                const randomColor = colorList[Math.floor(Math.random() * colorList.length)];
+                document.getElementById(`sel-${part.id}`).value = randomColor.value;
+                updatePart(part.id, randomColor.value);
+            });
+            updateSummary();
+        });
+
+        // 恢复默认
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            initDefaultConfig();
+        });
+
+        // 清空摘要
+        document.getElementById("clearBtn").addEventListener("click", () => {
+            document.getElementById("summaryText").innerText = "";
+        });
+
+        // 保存图片
+        document.getElementById("saveBtn").addEventListener("click", async () => {
+            const previewEl = document.getElementById("fullPreview");
+            const canvas = await html2canvas(previewEl, {
+                backgroundColor: "#f5f8fc",
+                scale: 2,
+                useCORS: true
+            });
+            const link = document.createElement("a");
+            link.download = "Rose68配色预览.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+
+        // 页面初始化
+        buildSelectOptions();
+        initDefaultConfig();
+    </script>
+</body>
+</html>
