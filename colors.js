@@ -78,8 +78,8 @@ const partColors = {
         { value: "butter_yellow", name: "버터 옐로우" },
         { value: "red_velvet", name: "레드 벨벳" },
         { value: "dusk_gray", name: "더스크 그레이" },
-        { value: "cool_white", name: "쿨 화이트" },
-        { value: "milk_white", name: "밀크 화이트 (키루픽)" },
+        { value: "cool_white", name: "쿨 화이트 (키루픽)" },
+        { value: "milk_white", name: "밀크 화이트" },
         { value: "ink_black", name: "잉크 블랙" },
     ],
     // 명판 2
